@@ -1,0 +1,1987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Starnexus Notes" />
+  <title>Starnexus Notes</title>
+  <link id="faviconLink" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2338bdf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M64 22l11 29 31 11-31 11-11 29-11-29-31-11 31-11z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-soft: #111827;
+      --surface: #1e293b;
+      --surface-hover: #263449;
+      --border: #2e3c54;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 12px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    body.light-theme {
+      --bg: #f1f5f9;
+      --bg-soft: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: var(--bg-soft);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      flex-shrink: 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #38bdf8);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .progress-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: var(--bg);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s;
+      min-height: 40px;
+    }
+    .nav-item:hover { background: var(--surface-hover); }
+    .nav-item.active {
+      background: rgba(99, 102, 241, 0.18);
+      color: #818cf8;
+      font-weight: 600;
+    }
+    body.light-theme .nav-item.active { color: #4f46e5; }
+
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .nav-item-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .folder-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .folder-actions { display: none; gap: 4px; }
+    .nav-item:hover .folder-actions { display: flex; }
+    .nav-item:hover .folder-count { display: none; }
+
+    .mini-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 3px;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+    }
+    .mini-btn:hover { color: var(--text); background: var(--bg); }
+    .mini-btn.danger:hover { color: var(--danger); }
+
+    .sidebar-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+      min-height: 38px;
+    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 32px; }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+    }
+
+    .topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .menu-toggle { display: none; }
+    .view-title { font-size: 18px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pomo-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 4px 10px;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    .pomo-time { font-weight: 700; min-width: 44px; text-align: center; }
+    .pomo-mode {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #818cf8;
+      cursor: pointer;
+    }
+
+    .toolbar {
+      padding: 12px 20px 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .search-wrap { position: relative; flex: 1; min-width: 210px; max-width: 400px; }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .search-icon { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+
+    .filter-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 4px 20px 8px;
+    }
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--text); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .select-input {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13.5px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .content { flex: 1; overflow-y: auto; padding: 10px 20px 28px; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+      background: rgba(99, 102, 241, 0.04);
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.14);
+    }
+    .dropzone p { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .file-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 14px;
+    }
+
+    .file-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .file-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .file-card.studied { border-left: 4px solid var(--success); }
+
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .type-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .type-html { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+    .type-pdf { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+    .type-office { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+    .type-image { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+    .type-audio { background: rgba(236, 72, 153, 0.16); color: #f472b6; }
+    .type-text { background: rgba(168, 85, 247, 0.16); color: #c084fc; }
+    .type-other { background: rgba(148, 163, 184, 0.16); color: #cbd5e1; }
+
+    .folder-pill {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--text-muted);
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-title { font-size: 15px; font-weight: 600; line-height: 1.4; cursor: pointer; word-break: break-word; }
+    .card-title:hover { color: #818cf8; }
+    .card-meta { font-size: 12px; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .card-actions-left, .card-actions-right { display: flex; align-items: center; gap: 5px; }
+
+    .toggle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .toggle-icon:hover { background: var(--bg); color: var(--text); }
+    .toggle-icon.fav-on { color: var(--warning); border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12); }
+    .toggle-icon.studied-on { color: var(--success); border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.12); }
+
+    .empty-state { text-align: center; padding: 50px 20px; color: var(--text-muted); grid-column: 1 / -1; }
+    .empty-state h3 { color: var(--text); margin-bottom: 8px; }
+
+    /* Reader Overlay */
+    .reader-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+    }
+    .reader-overlay.open { display: flex; }
+
+    .reader-header {
+      padding: 10px 14px;
+      background: var(--bg-soft);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .reader-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .reader-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .seg-group { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface); }
+    .seg-btn { background: transparent; border: none; padding: 6px 9px; font-size: 12px; color: var(--text-muted); cursor: pointer; }
+    .seg-btn.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+    .reader-body { flex: 1; display: flex; min-height: 0; position: relative; }
+
+    .viewer-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #readerFrame { width: 100%; height: 100%; border: none; background: #fff; display: none; }
+
+    .media-stage {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 18px;
+      overflow: auto;
+      text-align: center;
+    }
+    .media-stage img { max-width: 100%; max-height: 78vh; border-radius: 10px; box-shadow: var(--shadow); }
+    .media-stage audio { width: min(520px, 92%); }
+
+    #codeEditorWrap { display: none; flex-direction: column; height: 100%; background: var(--bg); }
+    #codeEditor {
+      flex: 1;
+      width: 100%;
+      background: #0d1321;
+      color: #e2e8f0;
+      border: none;
+      padding: 16px;
+      font-family: "JetBrains Mono", Consolas, Monaco, monospace;
+      font-size: 13.5px;
+      line-height: 1.55;
+      resize: none;
+      outline: none;
+    }
+
+    .notes-drawer {
+      width: 320px;
+      background: var(--bg-soft);
+      border-left: 1px solid var(--border);
+      display: none;
+      flex-direction: column;
+      padding: 14px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .notes-drawer.open { display: flex; }
+    .notes-drawer textarea {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+    }
+
+    /* Modals & Auth Screen */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal.modal-lg { max-width: 720px; }
+    .modal-title { font-size: 17px; font-weight: 700; }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus { border-color: var(--accent); }
+
+    .color-picker { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .color-swatch.selected { border-color: #fff; transform: scale(1.15); box-shadow: 0 0 0 2px var(--accent); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-screen.open { display: flex; }
+    .auth-card {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .loader-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.6);
+      z-index: 350;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .loader-overlay.open { display: flex; }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.15);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-wrap {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 350px;
+    }
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      color: var(--text);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      box-shadow: var(--shadow);
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.error { border-left-color: var(--danger); }
+
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 35; }
+
+    @media (max-width: 860px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .menu-toggle { display: grid; }
+      .notes-drawer { position: fixed; right: 0; top: 56px; bottom: 0; width: min(320px, 90vw); z-index: 120; box-shadow: var(--shadow); }
+      .folder-actions { display: flex; }
+      .folder-count { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Connection & PIN Screen -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div style="text-align:center;">
+        <div class="brand-icon" style="margin:0 auto 10px;width:52px;height:52px;font-size:24px;">✦</div>
+        <h2 style="margin-bottom:4px;">Starnexus Notes</h2>
+        <p style="font-size:13px;color:var(--text-muted);">Google Drive ders arşivine güvenli bağlantı</p>
+      </div>
+
+      <div id="apiUrlFieldWrap" class="form-group">
+        <label for="apiUrlInput">Google Apps Script API URL (/exec)</label>
+        <input id="apiUrlInput" type="url" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="form-group">
+        <label for="pinInput">PIN / Şifre</label>
+        <input id="pinInput" type="password" class="form-control" placeholder="Şifrenizi girin" style="text-align:center;letter-spacing:3px;font-size:17px;" />
+      </div>
+
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted);cursor:pointer;">
+        <input id="rememberPinChk" type="checkbox" checked />
+        Bu cihazda beni hatırla
+      </label>
+
+      <button id="authSubmitBtn" class="btn btn-primary" style="width:100%;">Giriş Yap</button>
+    </div>
+  </div>
+
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <span>Starnexus Notes</span>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button id="themeToggleBtn" class="icon-btn" title="Tema Değiştir">☀</button>
+        <button id="syncBtn" class="icon-btn" title="Drive ile Yenile">↻</button>
+        <button id="lockBtn" class="icon-btn" title="Kilitle / Bağlantı Ayarı">🔒</button>
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="progress-card">
+        <div class="progress-top">
+          <span>Çalışma İlerlemesi</span>
+          <strong id="progressText">0 / 0 (%0)</strong>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Görünümler</div>
+        <div class="nav-list">
+          <div class="nav-item active" data-view="all">
+            <div class="nav-item-left"><span>📚</span><span class="nav-item-name">Tüm Dosyalar</span></div>
+            <span id="countAll" class="badge">0</span>
+          </div>
+          <div class="nav-item" data-view="favorites">
+            <div class="nav-item-left"><span>⭐</span><span class="nav-item-name">Favoriler</span></div>
+            <span id="countFav" class="badge">0</span>
+          </div>
+          <div class="nav-item" data-view="unstudied">
+            <div class="nav-item-left"><span>🎯</span><span class="nav-item-name">Çalışılacaklar</span></div>
+            <span id="countUnstudied" class="badge">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">
+          <span>Ders Klasörleri</span>
+          <button id="addFolderSmallBtn" class="mini-btn" title="Yeni Klasör" style="font-size:16px;font-weight:700;">+</button>
+        </div>
+        <div id="folderList" class="nav-list"></div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button id="newFolderBtn" class="btn btn-primary">+ Yeni Ders Klasörü</button>
+      <a id="driveRootLink" href="#" target="_blank" rel="noopener" class="btn btn-sm">Drive Klasörünü Aç ↗</a>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="menuToggleBtn" class="icon-btn menu-toggle" title="Menü">☰</button>
+        <h1 id="currentViewTitle" class="view-title">Tüm Dosyalar</h1>
+      </div>
+
+      <div class="topbar-right">
+        <div class="pomo-box" title="Pomodoro Çalışma Zamanlayıcısı">
+          <span id="pomoMode" class="pomo-mode">Odak</span>
+          <span id="pomoTime" class="pomo-time">25:00</span>
+          <button id="pomoStartBtn" class="mini-btn" title="Başlat / Duraklat">▶</button>
+          <button id="pomoResetBtn" class="mini-btn" title="Sıfırla">↺</button>
+        </div>
+        <button id="newNoteBtn" class="btn">+ Yeni HTML Not</button>
+        <button id="uploadTriggerBtn" class="btn btn-primary">⬆ Dosya Yükle</button>
+        <input id="fileInput" type="file" multiple hidden />
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-input" type="search" placeholder="Dosya adı, uzantı, ders veya kenar notu ara..." />
+      </div>
+      <select id="sortSelect" class="select-input">
+        <option value="newest">Yeniden Eskiye</option>
+        <option value="name">İsme Göre (A-Z)</option>
+        <option value="unstudied">Çalışılmayanlar Üstte</option>
+      </select>
+    </div>
+
+    <div id="typeFilterBar" class="filter-chips">
+      <button class="chip active" data-type="all">Tümü</button>
+      <button class="chip" data-type="html">HTML</button>
+      <button class="chip" data-type="pdf">PDF</button>
+      <button class="chip" data-type="office">Word / Sunum / Excel</button>
+      <button class="chip" data-type="image">Görsel</button>
+      <button class="chip" data-type="audio">Ses</button>
+      <button class="chip" data-type="text">Metin</button>
+      <button class="chip" data-type="other">Diğer</button>
+    </div>
+
+    <section class="content">
+      <div id="dropzone" class="dropzone">
+        <strong>HTML, PDF, Word, PowerPoint, görsel, ses veya diğer dosyalarını buraya sürükle</strong>
+        <p id="dropzoneHint">Tek seferde 25 MB'a kadar her uzantıdan dosya yükleyebilirsin.</p>
+      </div>
+      <div id="fileGrid" class="file-grid"></div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Reader / Viewer -->
+  <div id="readerOverlay" class="reader-overlay">
+    <div class="reader-header">
+      <div class="reader-title-wrap">
+        <button id="closeReaderBtn" class="btn btn-sm">← Geri</button>
+        <span id="readerTitle" class="reader-title">Dosya</span>
+      </div>
+
+      <div class="reader-tools">
+        <div id="htmlControls" style="display:none;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div class="seg-group">
+            <button class="seg-btn active" data-rmode="original">Orijinal</button>
+            <button class="seg-btn" data-rmode="light">Kağıt</button>
+            <button class="seg-btn" data-rmode="dark">Gece</button>
+            <button class="seg-btn" data-rmode="sepia">Sepya</button>
+          </div>
+          <div class="seg-group">
+            <button id="zoomOutBtn" class="seg-btn">A-</button>
+            <span id="zoomLabel" class="seg-btn" style="cursor:default;">100%</span>
+            <button id="zoomInBtn" class="seg-btn">A+</button>
+          </div>
+          <button id="toggleEditBtn" class="btn btn-sm">✎ Kodu Düzenle</button>
+          <button id="pdfLightBtn" class="btn btn-sm btn-primary">⬇ PDF İndir (Temiz)</button>
+          <button id="pdfOrigBtn" class="btn btn-sm">⬇ PDF (Orijinal)</button>
+          <button id="printBtn" class="btn btn-sm">🖨 Yazdır / PDF</button>
+        </div>
+
+        <button id="textEditBtn" class="btn btn-sm" style="display:none;">✎ Metni Düzenle</button>
+        <button id="directDownloadBtn" class="btn btn-sm btn-primary" style="display:none;">⬇ Dosyayı İndir</button>
+        <a id="openInDriveBtn" href="#" target="_blank" rel="noopener" class="btn btn-sm" style="display:none;">Drive'da Aç ↗</a>
+        <button id="toggleNotesBtn" class="btn btn-sm">📝 Kenar Notu</button>
+      </div>
+    </div>
+
+    <div class="reader-body">
+      <div class="viewer-pane">
+        <iframe id="readerFrame" sandbox="allow-same-origin allow-scripts allow-modals allow-popups"></iframe>
+        <div id="mediaStage" class="media-stage"></div>
+        <div id="codeEditorWrap">
+          <div style="padding:10px 14px;background:var(--bg-soft);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:13px;color:var(--text-muted);">Dosyayı düzenliyorsun (Kaydedince Google Drive güncellenir)</span>
+            <div style="display:flex;gap:8px;">
+              <button id="cancelEditBtn" class="btn btn-sm">İptal</button>
+              <button id="saveCodeBtn" class="btn btn-sm btn-success">Drive'a Kaydet</button>
+            </div>
+          </div>
+          <textarea id="codeEditor" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <aside id="notesDrawer" class="notes-drawer">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Kişisel Kenar Notların</strong>
+          <button id="closeNotesBtn" class="mini-btn">✕</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);">Tüm cihazlarınla otomatik senkronize edilir.</p>
+        <textarea id="sideNotesInput" placeholder="Sınav notları, özet maddeler, hatırlatmalar..."></textarea>
+        <button id="saveSideNotesBtn" class="btn btn-primary btn-sm">Notu Kaydet</button>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Folder Modal -->
+  <div id="folderModal" class="modal-backdrop">
+    <div class="modal">
+      <div id="folderModalTitle" class="modal-title">Yeni Ders Klasörü</div>
+      <div class="form-group">
+        <label for="folderNameInput">Ders / Klasör Adı</label>
+        <input id="folderNameInput" class="form-control" placeholder="Örn: Farmakoloji, Patoloji, Klinik..." />
+      </div>
+      <div class="form-group">
+        <label>Renk Etiketi</label>
+        <div id="colorPicker" class="color-picker"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal="folderModal">İptal</button>
+        <button id="saveFolderBtn" class="btn btn-primary">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload Folder Selector -->
+  <div id="uploadFolderModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-title">Dosyalar Hangi Derse Yüklensin?</div>
+      <div class="form-group">
+        <label for="uploadFolderSelect">Hedef Ders Klasörü</label>
+        <select id="uploadFolderSelect" class="form-control"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal="uploadFolderModal">İptal</button>
+        <button id="confirmUploadFolderBtn" class="btn btn-primary">Yüklemeyi Başlat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New HTML Note Modal -->
+  <div id="newNoteModal" class="modal-backdrop">
+    <div class="modal modal-lg">
+      <div class="modal-title">Yeni HTML Ders Notu Oluştur</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label for="newNoteTitle">Dosya Adı</label>
+          <input id="newNoteTitle" class="form-control" placeholder="Örn: Hafta-1-Ozet.html" />
+        </div>
+        <div class="form-group">
+          <label for="newNoteFolder">Ders Klasörü</label>
+          <select id="newNoteFolder" class="form-control"></select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="newNoteContent">HTML İçeriği</label>
+        <textarea id="newNoteContent" class="form-control" rows="12" style="font-family:monospace;font-size:13px;"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal="newNoteModal">İptal</button>
+        <button id="createNoteBtn" class="btn btn-primary">Drive'a Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename / Move File Modal -->
+  <div id="fileEditModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-title">Dosyayı Düzenle / Taşı</div>
+      <div class="form-group">
+        <label for="editFileNameInput">Dosya Adı</label>
+        <input id="editFileNameInput" class="form-control" />
+      </div>
+      <div class="form-group">
+        <label for="editFileFolderSelect">Klasör</label>
+        <select id="editFileFolderSelect" class="form-control"></select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" data-close-modal="fileEditModal">İptal</button>
+        <button id="saveFileEditBtn" class="btn btn-primary">Güncelle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loader & Toasts -->
+  <div id="loader" class="loader-overlay">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight:600;">Yükleniyor...</div>
+  </div>
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script>
+    // =========================================================================
+    // AYAR: Google Apps Script "/exec" URL'nizi aşağıya yapıştırırsanız
+    // her cihazda direkt PIN ekranıyla açılır (boş bırakırsanız ekrandan girilir).
+    // =========================================================================
+    const DEFAULT_API_URL = '';
+
+    const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // 25 MB güvenli sınır
+    const COLORS = ['#6366f1', '#38bdf8', '#10b981', '#f59e0b', '#ef4444', '#ec4899', '#8b5cf6', '#14b8a6'];
+
+    const state = {
+      apiUrl: DEFAULT_API_URL || localStorage.getItem('starnexus_api_url') || '',
+      pin: localStorage.getItem('starnexus_pin') || sessionStorage.getItem('starnexus_pin') || '',
+      folders: [],
+      files: [],
+      rootUrl: '',
+      activeView: 'all',
+      typeFilter: 'all',
+      search: '',
+      sort: 'newest',
+      editingFolderId: null,
+      selectedColor: COLORS[0],
+      editingFileId: null,
+      pendingUploadFiles: [],
+      reader: {
+        file: null,
+        category: '',
+        rawText: '',
+        base64: '',
+        mimeType: '',
+        blobUrl: '',
+        mode: 'original',
+        zoom: 100,
+        editMode: false
+      },
+      pomo: { isBreak: false, seconds: 25 * 60, timer: null }
+    };
+
+    const $ = id => document.getElementById(id);
+
+    // Gömülü PWA Manifest (harici ikon dosyası gerekmeden kısayol oluşturma)
+    (function injectManifest() {
+      try {
+        const iconSvg = $("faviconLink").href;
+        const manifest = {
+          name: "Starnexus Notes",
+          short_name: "Starnexus",
+          start_url: location.href,
+          display: "standalone",
+          background_color: "#0b1120",
+          theme_color: "#0b1120",
+          icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml" }]
+        };
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function showLoader(text = 'İşlem yapılıyor...') {
+      $('loaderText').textContent = text;
+      $('loader').classList.add('open');
+    }
+    function hideLoader() { $('loader').classList.remove('open'); }
+
+    function toast(msg, type = 'info') {
+      const el = document.createElement('div');
+      el.className = 'toast ' + type;
+      el.textContent = msg;
+      $('toastWrap').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function formatDate(ts) {
+      return new Date(ts).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function base64ToBlob(base64, mimeType) {
+      const binStr = atob(base64);
+      const len = binStr.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binStr.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType || 'application/octet-stream' });
+    }
+
+    function downloadBlob(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    /* ---------- API Communication (Zero CORS Preflight) ---------- */
+    async function callApi(action, payload = {}) {
+      if (!state.apiUrl) throw new Error('API URL tanımlı değil.');
+      const res = await fetch(state.apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, pin: state.pin, payload }),
+        redirect: 'follow'
+      });
+      if (!res.ok) throw new Error('Sunucu bağlantı hatası (HTTP ' + res.status + ')');
+      const json = await res.json();
+      if (!json.ok) {
+        if (String(json.error).includes('PIN_INVALID')) {
+          localStorage.removeItem('starnexus_pin');
+          sessionStorage.removeItem('starnexus_pin');
+          state.pin = '';
+          openAuthScreen();
+          throw new Error('PIN kodu hatalı.');
+        }
+        throw new Error(json.error || 'Bilinmeyen sunucu hatası.');
+      }
+      return json.data;
+    }
+
+    /* ---------- Auth & Init ---------- */
+    function openAuthScreen(showUrlBox = false) {
+      $('apiUrlInput').value = state.apiUrl;
+      $('pinInput').value = '';
+      $('apiUrlFieldWrap').style.display = (DEFAULT_API_URL && !showUrlBox) ? 'none' : 'flex';
+      $('authScreen').classList.add('open');
+      setTimeout(() => (DEFAULT_API_URL && !showUrlBox ? $('pinInput') : $('apiUrlInput')).focus(), 60);
+    }
+
+    async function init() {
+      if (localStorage.getItem('starnexus_theme') === 'light') {
+        document.body.classList.add('light-theme');
+        $('themeToggleBtn').textContent = '☾';
+      }
+      renderColorPicker();
+      bindEvents();
+
+      if (!state.apiUrl || !state.pin) {
+        openAuthScreen();
+        return;
+      }
+      await loadWorkspace();
+    }
+
+    async function loadWorkspace() {
+      showLoader('Google Drive senkronize ediliyor...');
+      try {
+        const data = await callApi('getWorkspaceData');
+        state.folders = data.folders || [];
+        state.files = data.files || [];
+        state.rootUrl = data.rootUrl || '';
+        $('driveRootLink').href = state.rootUrl;
+        $('authScreen').classList.remove('open');
+        renderAll();
+      } catch (e) {
+        toast(e.message, 'error');
+        if (!state.folders.length) openAuthScreen(true);
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* ---------- Rendering ---------- */
+    function renderAll() {
+      renderStats();
+      renderSidebarFolders();
+      renderFiles();
+      updateDropzoneHint();
+    }
+
+    function renderStats() {
+      const total = state.files.length;
+      const studied = state.files.filter(f => f.studied).length;
+      const favs = state.files.filter(f => f.favorite).length;
+      const pct = total ? Math.round((studied / total) * 100) : 0;
+
+      $('progressText').textContent = `${studied} / ${total} (%${pct})`;
+      $('progressFill').style.width = pct + '%';
+      $('countAll').textContent = total;
+      $('countFav').textContent = favs;
+      $('countUnstudied').textContent = total - studied;
+    }
+
+    function renderSidebarFolders() {
+      document.querySelectorAll('.nav-item[data-view]').forEach(el => {
+        el.classList.toggle('active', el.dataset.view === state.activeView);
+      });
+
+      const container = $('folderList');
+      if (!state.folders.length) {
+        container.innerHTML = '<div style="padding:10px;font-size:12.5px;color:var(--text-muted);">Henüz ders klasörü yok. Alttaki butondan ekle.</div>';
+        return;
+      }
+
+      container.innerHTML = state.folders.map(f => `
+        <div class="nav-item ${state.activeView === f.id ? 'active' : ''}" data-folder-id="${escapeHtml(f.id)}">
+          <div class="nav-item-left">
+            <span class="folder-dot" style="background:${escapeHtml(f.color)};"></span>
+            <span class="nav-item-name">${escapeHtml(f.name)}</span>
+          </div>
+          <span class="badge folder-count">${f.fileCount}</span>
+          <div class="folder-actions">
+            <button class="mini-btn" data-edit-folder="${escapeHtml(f.id)}" title="Düzenle">✎</button>
+            <button class="mini-btn danger" data-del-folder="${escapeHtml(f.id)}" title="Sil">🗑</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getFilteredFiles() {
+      let list = [...state.files];
+
+      if (state.activeView === 'favorites') list = list.filter(f => f.favorite);
+      else if (state.activeView === 'unstudied') list = list.filter(f => !f.studied);
+      else if (state.activeView !== 'all') list = list.filter(f => f.folderId === state.activeView);
+
+      if (state.typeFilter !== 'all') {
+        list = list.filter(f => f.fileType === state.typeFilter);
+      }
+
+      if (state.search.trim()) {
+        const q = state.search.trim().toLocaleLowerCase('tr');
+        list = list.filter(f =>
+          f.name.toLocaleLowerCase('tr').includes(q) ||
+          f.folderName.toLocaleLowerCase('tr').includes(q) ||
+          (f.ext || '').toLocaleLowerCase('tr').includes(q) ||
+          (f.notes || '').toLocaleLowerCase('tr').includes(q)
+        );
+      }
+
+      if (state.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+      else if (state.sort === 'unstudied') list.sort((a, b) => Number(a.studied) - Number(b.studied) || b.updated - a.updated);
+      else list.sort((a, b) => b.updated - a.updated);
+
+      return list;
+    }
+
+    function renderFiles() {
+      const titleMap = { all: 'Tüm Dosyalar', favorites: 'Favoriler', unstudied: 'Çalışılacaklar' };
+      const activeFolder = state.folders.find(f => f.id === state.activeView);
+      $('currentViewTitle').textContent = activeFolder ? activeFolder.name : (titleMap[state.activeView] || 'Tüm Dosyalar');
+
+      const files = getFilteredFiles();
+      const grid = $('fileGrid');
+
+      if (!state.folders.length) {
+        grid.innerHTML = `<div class="empty-state"><h3>Başlamak için ilk ders klasörünü oluştur</h3><p>Sol menüdeki "+ Yeni Ders Klasörü" butonuna basıp derslerini oluşturduktan sonra her uzantıdan dosya yükleyebilirsin.</p></div>`;
+        return;
+      }
+
+      if (!files.length) {
+        grid.innerHTML = `<div class="empty-state"><h3>Bu görünümde dosya yok</h3><p>Yukarıdaki alana dosyalarını sürükle ya da filtreleri kontrol et.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = files.map(f => {
+        const typeClass = 'type-' + (['html','pdf','office','image','audio','text'].includes(f.fileType) ? f.fileType : 'other');
+        const folderObj = state.folders.find(x => x.id === f.folderId);
+        const dotColor = folderObj ? folderObj.color : '#6366f1';
+        const openLabel = (f.fileType === 'office' || f.fileType === 'other') ? 'Detay / İndir' : 'Aç';
+
+        return `
+          <article class="file-card ${f.studied ? 'studied' : ''}">
+            <div class="card-top">
+              <span class="type-pill ${typeClass}">${escapeHtml(f.ext || f.fileType)}</span>
+              <span class="folder-pill">
+                <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${escapeHtml(dotColor)};margin-right:5px;"></span>
+                ${escapeHtml(f.folderName)}
+              </span>
+            </div>
+
+            <div class="card-title" data-open-file="${escapeHtml(f.id)}">${escapeHtml(f.name)}</div>
+
+            <div class="card-meta">
+              <span>${formatSize(f.size)} · ${formatDate(f.updated)}</span>
+              ${f.notes ? '<span title="Kenar notu var">📝</span>' : ''}
+            </div>
+
+            <div class="card-actions">
+              <div class="card-actions-left">
+                <button class="btn btn-sm btn-primary" data-open-file="${escapeHtml(f.id)}">${openLabel}</button>
+                ${f.fileType === 'html'
+                  ? `<button class="btn btn-sm" data-quick-pdf="${escapeHtml(f.id)}" title="HTML'yi PDF olarak indir">PDF ⬇</button>`
+                  : `<button class="btn btn-sm" data-quick-dl="${escapeHtml(f.id)}" title="Dosyayı indir">⬇</button>`
+                }
+              </div>
+              <div class="card-actions-right">
+                <button class="toggle-icon ${f.favorite ? 'fav-on' : ''}" data-toggle-fav="${escapeHtml(f.id)}" title="Favori">★</button>
+                <button class="toggle-icon ${f.studied ? 'studied-on' : ''}" data-toggle-studied="${escapeHtml(f.id)}" title="Çalışıldı">✓</button>
+                <button class="toggle-icon" data-edit-file="${escapeHtml(f.id)}" title="Adlandır / Taşı">✎</button>
+                <button class="toggle-icon" data-del-file="${escapeHtml(f.id)}" title="Sil">🗑</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function updateDropzoneHint() {
+      const folder = state.folders.find(f => f.id === state.activeView);
+      $('dropzoneHint').textContent = folder
+        ? `Yüklenen dosyalar doğrudan "${folder.name}" klasörüne kaydedilecek (dosya başına maks. 25 MB).`
+        : 'Klasör seçili değil; dosya seçtiğinde hangi derse kaydedileceğini soracağım (maks. 25 MB).';
+    }
+
+    function renderColorPicker() {
+      $('colorPicker').innerHTML = COLORS.map(c =>
+        `<div class="color-swatch ${c === state.selectedColor ? 'selected' : ''}" data-color="${c}" style="background:${c};"></div>`
+      ).join('');
+    }
+
+    /* ---------- Folder Operations ---------- */
+    function openFolderModal(folder = null) {
+      state.editingFolderId = folder ? folder.id : null;
+      $('folderModalTitle').textContent = folder ? 'Ders Klasörünü Düzenle' : 'Yeni Ders Klasörü';
+      $('folderNameInput').value = folder ? folder.name : '';
+      state.selectedColor = folder ? folder.color : COLORS[Math.floor(Math.random() * COLORS.length)];
+      renderColorPicker();
+      $('folderModal').classList.add('open');
+      setTimeout(() => $('folderNameInput').focus(), 50);
+    }
+
+    async function saveFolder() {
+      const name = $('folderNameInput').value.trim();
+      if (!name) return toast('Lütfen klasör adı girin.', 'error');
+      showLoader('Klasör kaydediliyor...');
+      try {
+        if (state.editingFolderId) {
+          await callApi('updateFolder', { folderId: state.editingFolderId, name, color: state.selectedColor });
+          toast('Klasör güncellendi.', 'success');
+        } else {
+          const created = await callApi('createFolder', { name, color: state.selectedColor });
+          state.activeView = created.id;
+          toast('Yeni ders klasörü oluşturuldu.', 'success');
+        }
+        $('folderModal').classList.remove('open');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeFolder(folderId) {
+      const folder = state.folders.find(f => f.id === folderId);
+      if (!folder) return;
+      if (!confirm(`"${folder.name}" klasörü ve içindeki dosyalar Drive çöp kutusuna taşınacak. Devam edilsin mi?`)) return;
+      showLoader('Klasör taşınıyor...');
+      try {
+        await callApi('deleteFolder', { folderId });
+        if (state.activeView === folderId) state.activeView = 'all';
+        toast('Klasör çöp kutusuna taşındı.', 'success');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ---------- File Upload (All Extensions) ---------- */
+    function handleSelectedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      if (!state.folders.length) {
+        toast('Dosya yüklemeden önce bir ders klasörü oluşturmalısın.', 'error');
+        return openFolderModal();
+      }
+      const activeFolder = state.folders.find(f => f.id === state.activeView);
+      if (activeFolder) {
+        uploadFilesToFolder(files, activeFolder.id);
+      } else {
+        state.pendingUploadFiles = files;
+        $('uploadFolderSelect').innerHTML = state.folders.map(f =>
+          `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`
+        ).join('');
+        $('uploadFolderModal').classList.add('open');
+      }
+    }
+
+    function readAsBase64(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result).split(',')[1] || '');
+        r.onerror = rej;
+        r.readAsDataURL(file);
+      });
+    }
+
+    function readAsText(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsText(file, 'UTF-8');
+      });
+    }
+
+    async function uploadFilesToFolder(files, folderId) {
+      showLoader(`0 / ${files.length} dosya yükleniyor...`);
+      let okCount = 0;
+      try {
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          if (f.size > MAX_UPLOAD_BYTES) {
+            toast(`"${f.name}" 25 MB sınırını aşıyor; doğrudan Drive klasörüne atabilirsiniz.`, 'error');
+            continue;
+          }
+          $('loaderText').textContent = `${i + 1} / ${files.length} yükleniyor: ${f.name}`;
+          const isPlainHtml = /\.(html|htm)$/i.test(f.name);
+          const content = isPlainHtml ? await readAsText(f) : await readAsBase64(f);
+
+          await callApi('uploadFile', {
+            folderId,
+            fileName: f.name,
+            mimeType: f.type || (isPlainHtml ? 'text/html' : 'application/octet-stream'),
+            isBase64: !isPlainHtml,
+            content
+          });
+          okCount++;
+        }
+        if (okCount > 0) toast(`${okCount} dosya Starnexus Notes'a yüklendi.`, 'success');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast('Yükleme hatası: ' + e.message, 'error');
+      }
+    }
+
+    /* ---------- New HTML Note ---------- */
+    function openNewNoteModal() {
+      if (!state.folders.length) {
+        toast('Önce bir ders klasörü oluşturmalısın.', 'error');
+        return openFolderModal();
+      }
+      $('newNoteTitle').value = '';
+      $('newNoteFolder').innerHTML = state.folders.map(f =>
+        `<option value="${escapeHtml(f.id)}" ${f.id === state.activeView ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+      ).join('');
+      $('newNoteContent').value = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Yeni Ders Notu</title>
+  <style>
+    body { font-family: system-ui, sans-serif; line-height: 1.65; max-width: 820px; margin: 32px auto; padding: 0 20px; color: #1e293b; }
+    h1 { color: #4f46e5; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+    .box { background: #f8fafc; border-left: 4px solid #6366f1; padding: 12px 16px; border-radius: 6px; margin: 16px 0; }
+  </style>
+</head>
+<body>
+  <h1>Konu Başlığı</h1>
+  <p>Ders notlarını buraya yazabilirsin.</p>
+  <div class="box"><strong>Önemli:</strong> Sınav ipucu veya özet madde.</div>
+</body>
+</html>`;
+      $('newNoteModal').classList.add('open');
+    }
+
+    async function createNewNote() {
+      let title = $('newNoteTitle').value.trim();
+      const folderId = $('newNoteFolder').value;
+      const content = $('newNoteContent').value;
+      if (!title) return toast('Dosya adı girin.', 'error');
+      if (!/\.(html|htm)$/i.test(title)) title += '.html';
+
+      showLoader('HTML notu kaydediliyor...');
+      try {
+        await callApi('uploadFile', {
+          folderId,
+          fileName: title,
+          mimeType: 'text/html',
+          isBase64: false,
+          content
+        });
+        $('newNoteModal').classList.remove('open');
+        toast('Yeni HTML notu oluşturuldu.', 'success');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast(e.message, 'error');
+      }
+    }
+
+    /* ---------- File Actions ---------- */
+    async function toggleFileFlag(fileId, key) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+      const nextVal = !file[key];
+      file[key] = nextVal;
+      renderAll();
+      try {
+        await callApi('updateFileMeta', { fileId, updates: { [key]: nextVal } });
+      } catch (e) {
+        file[key] = !nextVal;
+        renderAll();
+        toast(e.message, 'error');
+      }
+    }
+
+    function openFileEditModal(fileId) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+      state.editingFileId = fileId;
+      $('editFileNameInput').value = file.name;
+      $('editFileFolderSelect').innerHTML = state.folders.map(f =>
+        `<option value="${escapeHtml(f.id)}" ${f.id === file.folderId ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+      ).join('');
+      $('fileEditModal').classList.add('open');
+    }
+
+    async function saveFileEdit() {
+      const newName = $('editFileNameInput').value.trim();
+      const targetFolderId = $('editFileFolderSelect').value;
+      if (!newName) return toast('Dosya adı boş olamaz.', 'error');
+      showLoader('Dosya güncelleniyor...');
+      try {
+        await callApi('renameOrMoveFile', { fileId: state.editingFileId, newName, targetFolderId });
+        $('fileEditModal').classList.remove('open');
+        toast('Dosya güncellendi.', 'success');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast(e.message, 'error');
+      }
+    }
+
+    async function removeFile(fileId) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+      if (!confirm(`"${file.name}" Google Drive çöp kutusuna taşınacak. Emin misin?`)) return;
+      showLoader('Dosya siliniyor...');
+      try {
+        await callApi('deleteFile', { fileId });
+        toast('Dosya çöp kutusuna taşındı.', 'success');
+        await loadWorkspace();
+      } catch (e) {
+        hideLoader();
+        toast(e.message, 'error');
+      }
+    }
+
+    async function quickDownloadFile(fileId) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+      showLoader(`"${file.name}" indiriliyor...`);
+      try {
+        const res = await callApi('getFileContent', { fileId });
+        if (res.tooLargeForInline) {
+          toast('Dosya 16 MB üzerinde olduğu için Drive sekmesinde açılıyor.', 'info');
+          window.open(res.driveUrl, '_blank');
+        } else if (res.base64) {
+          downloadBlob(base64ToBlob(res.base64, res.mimeType), res.name);
+        } else {
+          downloadBlob(new Blob([res.content || ''], { type: res.mimeType || 'text/plain;charset=utf-8' }), res.name);
+        }
+      } catch (e) {
+        toast('İndirme hatası: ' + e.message, 'error');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* ---------- Multi-Format Reader & PDF Conversion ---------- */
+    function cleanupReaderBlob() {
+      if (state.reader.blobUrl) {
+        URL.revokeObjectURL(state.reader.blobUrl);
+        state.reader.blobUrl = '';
+      }
+    }
+
+    async function openReader(fileId) {
+      const file = state.files.find(f => f.id === fileId);
+      if (!file) return;
+
+      showLoader('Dosya yükleniyor...');
+      cleanupReaderBlob();
+      try {
+        const res = await callApi('getFileContent', { fileId });
+        state.reader.file = file;
+        state.reader.category = res.category;
+        state.reader.rawText = res.content || '';
+        state.reader.base64 = res.base64 || '';
+        state.reader.mimeType = res.mimeType || 'application/octet-stream';
+        state.reader.editMode = false;
+        state.reader.mode = 'original';
+        state.reader.zoom = 100;
+
+        $('readerTitle').textContent = file.name;
+        $('sideNotesInput').value = file.notes || '';
+        $('notesDrawer').classList.remove('open');
+        $('codeEditorWrap').style.display = 'none';
+        $('readerFrame').style.display = 'none';
+        $('mediaStage').style.display = 'none';
+        $('mediaStage').innerHTML = '';
+
+        $('htmlControls').style.display = 'none';
+        $('textEditBtn').style.display = 'none';
+        $('directDownloadBtn').style.display = 'none';
+        $('openInDriveBtn').style.display = 'inline-flex';
+        $('openInDriveBtn').href = res.driveUrl || file.driveUrl;
+
+        updateReaderControlsUI();
+
+        if (res.category === 'html') {
+          $('htmlControls').style.display = 'flex';
+          $('codeEditor').value = state.reader.rawText;
+          $('readerFrame').style.display = 'block';
+          renderHtmlInFrame();
+        } else if (res.category === 'text') {
+          $('textEditBtn').style.display = 'inline-flex';
+          $('directDownloadBtn').style.display = 'inline-flex';
+          $('codeEditor').value = state.reader.rawText;
+          $('mediaStage').style.display = 'flex';
+          $('mediaStage').style.alignItems = 'stretch';
+          $('mediaStage').style.justifyContent = 'flex-start';
+          $('mediaStage').style.textAlign = 'left';
+          $('mediaStage').innerHTML = `<pre style="white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:14px;line-height:1.6;max-width:900px;margin:0 auto;width:100%;background:var(--surface);padding:20px;border-radius:12px;border:1px solid var(--border);">${escapeHtml(state.reader.rawText)}</pre>`;
+        } else if (res.category === 'pdf' && res.base64) {
+          $('directDownloadBtn').style.display = 'inline-flex';
+          const blob = base64ToBlob(res.base64, 'application/pdf');
+          state.reader.blobUrl = URL.createObjectURL(blob);
+          $('readerFrame').removeAttribute('srcdoc');
+          $('readerFrame').src = state.reader.blobUrl;
+          $('readerFrame').style.display = 'block';
+        } else if (res.category === 'image' && res.base64) {
+          $('directDownloadBtn').style.display = 'inline-flex';
+          const blob = base64ToBlob(res.base64, res.mimeType);
+          state.reader.blobUrl = URL.createObjectURL(blob);
+          $('mediaStage').style.cssText = 'display:flex;';
+          $('mediaStage').innerHTML = `<img src="${state.reader.blobUrl}" alt="${escapeHtml(file.name)}" />`;
+        } else if (res.category === 'audio' && res.base64) {
+          $('directDownloadBtn').style.display = 'inline-flex';
+          const blob = base64ToBlob(res.base64, res.mimeType);
+          state.reader.blobUrl = URL.createObjectURL(blob);
+          $('mediaStage').style.cssText = 'display:flex;';
+          $('mediaStage').innerHTML = `
+            <div style="font-size:48px;">🎧</div>
+            <h3>${escapeHtml(file.name)}</h3>
+            <audio controls src="${state.reader.blobUrl}"></audio>
+          `;
+        } else {
+          if (res.base64) $('directDownloadBtn').style.display = 'inline-flex';
+          $('mediaStage').style.cssText = 'display:flex;';
+          $('mediaStage').innerHTML = `
+            <div style="font-size:52px;">📄</div>
+            <h3>${escapeHtml(file.name)}</h3>
+            <p style="color:var(--text-muted);max-width:440px;">
+              ${res.tooLargeForInline
+                ? 'Bu dosya 16 MB üzerinde olduğu için doğrudan Google Drive bağlantısından görüntüleyebilir veya indirebilirsin.'
+                : 'Bu dosya formatı (.' + escapeHtml(file.ext) + ') tarayıcı içinde doğrudan önizlenemiyor. Aşağıdaki butondan cihazına indirebilirsin.'}
+            </p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+              ${res.base64 ? `<button id="stageDlBtn" class="btn btn-primary">⬇ Cihaza İndir (${formatSize(file.size)})</button>` : ''}
+              <a href="${escapeHtml(res.driveUrl)}" target="_blank" rel="noopener" class="btn">Google Drive'da Aç ↗</a>
+            </div>
+          `;
+          const stageBtn = $('stageDlBtn');
+          if (stageBtn) stageBtn.onclick = downloadCurrentReaderFile;
+        }
+
+        $('readerOverlay').classList.add('open');
+      } catch (e) {
+        toast('Dosya açılamadı: ' + e.message, 'error');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function downloadCurrentReaderFile() {
+      const r = state.reader;
+      if (!r.file) return;
+      if (r.base64) {
+        downloadBlob(base64ToBlob(r.base64, r.mimeType), r.file.name);
+      } else {
+        downloadBlob(new Blob([r.rawText || ''], { type: r.mimeType || 'text/plain;charset=utf-8' }), r.file.name);
+      }
+    }
+
+    function renderHtmlInFrame() {
+      let html = state.reader.rawText;
+      const zoom = state.reader.zoom;
+      const mode = state.reader.mode;
+
+      let extraCss = `body { zoom: ${zoom}%; }`;
+      if (mode === 'light') {
+        extraCss += `html, body { background:#ffffff !important; color:#111827 !important; } div,section,article,main{background-color:transparent !important;} h1,h2,h3,h4,p,li,td,th,span{color:#111827 !important;}`;
+      } else if (mode === 'dark') {
+        extraCss += `html, body { background:#0f172a !important; color:#e2e8f0 !important; } div,section,article,main,table{background-color:#1e293b !important;color:#e2e8f0 !important;} h1,h2,h3,h4,p,li,td,th,span,strong{color:#f1f5f9 !important;} a{color:#38bdf8 !important;}`;
+      } else if (mode === 'sepia') {
+        extraCss += `html, body { background:#f5ecd7 !important; color:#3b2f1e !important; } div,section,article,main{background-color:transparent !important;} h1,h2,h3,h4,p,li,td,th,span{color:#3b2f1e !important;}`;
+      }
+
+      const styleTag = `<style id="starnexus-reader-override">${extraCss}</style>`;
+      html = /<\/body>/i.test(html) ? html.replace(/<\/body>/i, styleTag + '</body>') : (html + styleTag);
+
+      const frame = $('readerFrame');
+      frame.removeAttribute('src');
+      frame.srcdoc = html;
+    }
+
+    function updateReaderControlsUI() {
+      document.querySelectorAll('.seg-btn[data-rmode]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.rmode === state.reader.mode);
+      });
+      $('zoomLabel').textContent = state.reader.zoom + '%';
+    }
+
+    async function downloadHtmlAsPdf(fileId, printFriendly) {
+      showLoader('HTML dosyanız PDF formatına dönüştürülüyor...');
+      try {
+        const res = await callApi('exportHtmlAsPdf', { fileId, printFriendly });
+        downloadBlob(base64ToBlob(res.base64, 'application/pdf'), res.fileName);
+        toast(`"${res.fileName}" indirildi.`, 'success');
+      } catch (e) {
+        toast('PDF dönüşüm hatası: ' + e.message, 'error');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* ---------- Pomodoro ---------- */
+    function renderPomo() {
+      const m = Math.floor(state.pomo.seconds / 60);
+      const s = state.pomo.seconds % 60;
+      $('pomoTime').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      $('pomoMode').textContent = state.pomo.isBreak ? 'Mola' : 'Odak';
+      $('pomoStartBtn').textContent = state.pomo.timer ? '⏸' : '▶';
+    }
+
+    function togglePomo() {
+      if (state.pomo.timer) {
+        clearInterval(state.pomo.timer);
+        state.pomo.timer = null;
+      } else {
+        state.pomo.timer = setInterval(() => {
+          state.pomo.seconds--;
+          if (state.pomo.seconds <= 0) {
+            clearInterval(state.pomo.timer);
+            state.pomo.timer = null;
+            state.pomo.isBreak = !state.pomo.isBreak;
+            state.pomo.seconds = (state.pomo.isBreak ? 5 : 25) * 60;
+            toast(state.pomo.isBreak ? 'Odak süresi bitti! 5 dk mola.' : 'Mola bitti! Yeni seansa hazırsın.', 'success');
+          }
+          renderPomo();
+        }, 1000);
+      }
+      renderPomo();
+    }
+
+    /* ---------- Event Bindings ---------- */
+    function bindEvents() {
+      const doLogin = async () => {
+        const urlVal = ($('apiUrlInput').value || DEFAULT_API_URL).trim();
+        const pinVal = $('pinInput').value;
+        if (!urlVal || !urlVal.startsWith('http')) return toast('Geçerli bir Apps Script /exec URL girin.', 'error');
+
+        state.apiUrl = urlVal;
+        state.pin = pinVal;
+
+        showLoader('Bağlantı ve şifre doğrulanıyor...');
+        try {
+          await callApi('verifyPin');
+          localStorage.setItem('starnexus_api_url', urlVal);
+          if ($('rememberPinChk').checked) {
+            localStorage.setItem('starnexus_pin', pinVal);
+          } else {
+            localStorage.removeItem('starnexus_pin');
+            sessionStorage.setItem('starnexus_pin', pinVal);
+          }
+          await loadWorkspace();
+        } catch (e) {
+          hideLoader();
+          toast(e.message, 'error');
+        }
+      };
+
+      $('authSubmitBtn').onclick = doLogin;
+      $('pinInput').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+
+      $('lockBtn').onclick = () => {
+        localStorage.removeItem('starnexus_pin');
+        sessionStorage.removeItem('starnexus_pin');
+        state.pin = '';
+        openAuthScreen(true);
+      };
+
+      $('themeToggleBtn').onclick = () => {
+        const isLight = document.body.classList.toggle('light-theme');
+        localStorage.setItem('starnexus_theme', isLight ? 'light' : 'dark');
+        $('themeToggleBtn').textContent = isLight ? '☾' : '☀';
+      };
+      $('syncBtn').onclick = loadWorkspace;
+
+      const closeSidebar = () => {
+        $('sidebar').classList.remove('open');
+        $('sidebarBackdrop').classList.remove('open');
+      };
+      $('menuToggleBtn').onclick = () => {
+        $('sidebar').classList.toggle('open');
+        $('sidebarBackdrop').classList.toggle('open');
+      };
+      $('sidebarBackdrop').onclick = closeSidebar;
+
+      $('sidebar').addEventListener('click', e => {
+        const editBtn = e.target.closest('[data-edit-folder]');
+        if (editBtn) {
+          e.stopPropagation();
+          const f = state.folders.find(x => x.id === editBtn.dataset.editFolder);
+          if (f) openFolderModal(f);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-folder]');
+        if (delBtn) {
+          e.stopPropagation();
+          return removeFolder(delBtn.dataset.delFolder);
+        }
+        const viewEl = e.target.closest('.nav-item[data-view]');
+        if (viewEl) {
+          state.activeView = viewEl.dataset.view;
+          renderAll();
+          return closeSidebar();
+        }
+        const folderEl = e.target.closest('.nav-item[data-folder-id]');
+        if (folderEl) {
+          state.activeView = folderEl.dataset.folderId;
+          renderAll();
+          closeSidebar();
+        }
+      });
+
+      $('newFolderBtn').onclick = () => openFolderModal();
+      $('addFolderSmallBtn').onclick = () => openFolderModal();
+      $('saveFolderBtn').onclick = saveFolder;
+      $('colorPicker').addEventListener('click', e => {
+        const sw = e.target.closest('.color-swatch');
+        if (!sw) return;
+        state.selectedColor = sw.dataset.color;
+        renderColorPicker();
+      });
+
+      $('searchInput').oninput = e => { state.search = e.target.value; renderFiles(); };
+      $('sortSelect').onchange = e => { state.sort = e.target.value; renderFiles(); };
+
+      $('typeFilterBar').addEventListener('click', e => {
+        const chip = e.target.closest('.chip[data-type]');
+        if (!chip) return;
+        state.typeFilter = chip.dataset.type;
+        document.querySelectorAll('#typeFilterBar .chip').forEach(c => c.classList.toggle('active', c === chip));
+        renderFiles();
+      });
+
+      $('uploadTriggerBtn').onclick = () => $('fileInput').click();
+      $('dropzone').onclick = () => $('fileInput').click();
+      $('fileInput').onchange = e => { handleSelectedFiles(e.target.files); e.target.value = ''; };
+
+      const dz = $('dropzone');
+      ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+      ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+      dz.addEventListener('drop', e => handleSelectedFiles(e.dataTransfer.files));
+
+      $('confirmUploadFolderBtn').onclick = () => {
+        const targetId = $('uploadFolderSelect').value;
+        $('uploadFolderModal').classList.remove('open');
+        uploadFilesToFolder(state.pendingUploadFiles, targetId);
+        state.pendingUploadFiles = [];
+      };
+
+      $('newNoteBtn').onclick = openNewNoteModal;
+      $('createNoteBtn').onclick = createNewNote;
+
+      $('fileGrid').addEventListener('click', e => {
+        const openEl = e.target.closest('[data-open-file]');
+        if (openEl) return openReader(openEl.dataset.openFile);
+        const pdfEl = e.target.closest('[data-quick-pdf]');
+        if (pdfEl) return downloadHtmlAsPdf(pdfEl.dataset.quickPdf, true);
+        const dlEl = e.target.closest('[data-quick-dl]');
+        if (dlEl) return quickDownloadFile(dlEl.dataset.quickDl);
+        const favEl = e.target.closest('[data-toggle-fav]');
+        if (favEl) return toggleFileFlag(favEl.dataset.toggleFav, 'favorite');
+        const studEl = e.target.closest('[data-toggle-studied]');
+        if (studEl) return toggleFileFlag(studEl.dataset.toggleStudied, 'studied');
+        const editEl = e.target.closest('[data-edit-file]');
+        if (editEl) return openFileEditModal(editEl.dataset.editFile);
+        const delEl = e.target.closest('[data-del-file]');
+        if (delEl) return removeFile(delEl.dataset.delFile);
+      });
+
+      $('saveFileEditBtn').onclick = saveFileEdit;
+
+      // Reader
+      $('closeReaderBtn').onclick = () => {
+        $('readerOverlay').classList.remove('open');
+        $('readerFrame').removeAttribute('src');
+        $('readerFrame').srcdoc = '';
+        $('mediaStage').innerHTML = '';
+        cleanupReaderBlob();
+      };
+
+      document.querySelectorAll('.seg-btn[data-rmode]').forEach(btn => {
+        btn.onclick = () => { state.reader.mode = btn.dataset.rmode; updateReaderControlsUI(); renderHtmlInFrame(); };
+      });
+
+      $('zoomInBtn').onclick = () => { state.reader.zoom = Math.min(160, state.reader.zoom + 10); updateReaderControlsUI(); renderHtmlInFrame(); };
+      $('zoomOutBtn').onclick = () => { state.reader.zoom = Math.max(70, state.reader.zoom - 10); updateReaderControlsUI(); renderHtmlInFrame(); };
+
+      const toggleEditor = () => {
+        state.reader.editMode = !state.reader.editMode;
+        $('codeEditorWrap').style.display = state.reader.editMode ? 'flex' : 'none';
+        if (state.reader.category === 'html') {
+          $('readerFrame').style.display = state.reader.editMode ? 'none' : 'block';
+        } else {
+          $('mediaStage').style.display = state.reader.editMode ? 'none' : 'flex';
+        }
+      };
+      $('toggleEditBtn').onclick = toggleEditor;
+      $('textEditBtn').onclick = toggleEditor;
+
+      $('cancelEditBtn').onclick = () => {
+        state.reader.editMode = false;
+        $('codeEditor').value = state.reader.rawText;
+        $('codeEditorWrap').style.display = 'none';
+        if (state.reader.category === 'html') $('readerFrame').style.display = 'block';
+        else $('mediaStage').style.display = 'flex';
+      };
+
+      $('saveCodeBtn').onclick = async () => {
+        const newCode = $('codeEditor').value;
+        showLoader("Drive'a kaydediliyor...");
+        try {
+          const res = await callApi('saveTextContent', { fileId: state.reader.file.id, content: newCode });
+          state.reader.rawText = newCode;
+          state.reader.file.size = res.size;
+          state.reader.file.updated = res.updated;
+          state.reader.editMode = false;
+          $('codeEditorWrap').style.display = 'none';
+          if (state.reader.category === 'html') {
+            $('readerFrame').style.display = 'block';
+            renderHtmlInFrame();
+          } else {
+            $('mediaStage').style.display = 'flex';
+            $('mediaStage').innerHTML = `<pre style="white-space:pre-wrap;word-break:break-word;font-family:monospace;font-size:14px;line-height:1.6;max-width:900px;margin:0 auto;width:100%;background:var(--surface);padding:20px;border-radius:12px;border:1px solid var(--border);">${escapeHtml(newCode)}</pre>`;
+          }
+          renderFiles();
+          toast('Değişiklikler Google Drive üzerine kaydedildi.', 'success');
+        } catch (e) {
+          toast('Kaydetme hatası: ' + e.message, 'error');
+        } finally {
+          hideLoader();
+        }
+      };
+
+      $('pdfLightBtn').onclick = () => downloadHtmlAsPdf(state.reader.file.id, true);
+      $('pdfOrigBtn').onclick = () => downloadHtmlAsPdf(state.reader.file.id, false);
+      $('printBtn').onclick = () => {
+        try { $('readerFrame').contentWindow.focus(); $('readerFrame').contentWindow.print(); }
+        catch (e) { toast('Yazdırma penceresi açılamadı; PDF İndir butonunu kullanabilirsiniz.', 'error'); }
+      };
+      $('directDownloadBtn').onclick = downloadCurrentReaderFile;
+
+      $('toggleNotesBtn').onclick = () => $('notesDrawer').classList.toggle('open');
+      $('closeNotesBtn').onclick = () => $('notesDrawer').classList.remove('open');
+      $('saveSideNotesBtn').onclick = async () => {
+        const txt = $('sideNotesInput').value;
+        showLoader('Kenar notu kaydediliyor...');
+        try {
+          await callApi('updateFileMeta', { fileId: state.reader.file.id, updates: { notes: txt } });
+          state.reader.file.notes = txt;
+          renderFiles();
+          toast('Kenar notu kaydedildi.', 'success');
+        } catch (e) {
+          toast(e.message, 'error');
+        } finally {
+          hideLoader();
+        }
+      };
+
+      $('pomoStartBtn').onclick = togglePomo;
+      $('pomoResetBtn').onclick = () => {
+        clearInterval(state.pomo.timer); state.pomo.timer = null;
+        state.pomo.seconds = (state.pomo.isBreak ? 5 : 25) * 60; renderPomo();
+      };
+      $('pomoMode').onclick = () => {
+        clearInterval(state.pomo.timer); state.pomo.timer = null;
+        state.pomo.isBreak = !state.pomo.isBreak;
+        state.pomo.seconds = (state.pomo.isBreak ? 5 : 25) * 60; renderPomo();
+      };
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.onclick = () => $(btn.dataset.closeModal).classList.remove('open');
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
